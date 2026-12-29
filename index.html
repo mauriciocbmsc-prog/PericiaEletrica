@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perícia Elétrica • Mapa de fenômenos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#162e39;font:16px Arial,sans-serif}
+header{background:#122e39;color:white;padding:17px 5%;display:flex;align-items:center;gap:12px;font-weight:bold}
+header span{margin-left:auto;color:#ade3da;font:12px monospace;letter-spacing:2px}
+main{width:min(1480px,94%);margin:30px auto}
+h1{letter-spacing:-1px;font-size:clamp(24px,4vw,34px);margin:0}
+p{line-height:1.55;color:#475e69;margin:8px 0 18px}
+section,article{background:white;border:1px solid #d8e1e3;border-radius:16px;overflow:hidden}
+nav,footer{display:flex;gap:8px;align-items:center;padding:14px 18px;flex-wrap:wrap}
+button{font:600 14px Arial;color:inherit;border:1px solid #cedbdf;background:white;padding:10px 14px;border-radius:9px;cursor:pointer}
+button:hover{background:#eff9f8}button[aria-pressed=true],#save{background:#086861;color:white;border-color:#086861}
+#reset{margin-left:auto}
+#scroll{overflow:auto;max-height:75vh;cursor:grab;background:radial-gradient(#d9e3e5 .9px,transparent 1px) 0 0/18px 18px,#f8fbfb;border-block:1px solid #dee7e9}
+#map{display:block;width:100%;min-width:0;user-select:none}
+.node{cursor:grab;touch-action:none;outline:none}.node:active{cursor:grabbing}.node:hover g:first-child,.node:focus-visible g:first-child{stroke:#e27930;stroke-width:3}
+footer{font-size:14px;color:#435d69;gap:16px}small{font-size:13px;margin-left:auto}
+i{display:inline-block;width:33px;border-top:4px solid #486672;vertical-align:middle;margin-right:6px}i.low{border-top-style:dotted}
+article{margin-top:18px;padding:22px 26px;border-left:5px solid #08766e}
+strong{font: bold 12px monospace;color:#086861;letter-spacing:1px}h2{margin:9px 0 0}article p{margin-bottom:0;max-width:85ch}
+@media(max-width:650px){#reset,small{margin-left:0}main{margin-top:20px}button{padding:9px}}
+
+.workspace{display:grid;grid-template-columns:255px minmax(0,1fr);gap:16px;align-items:start}
+#events{background:white;border:1px solid #d8e1e3;border-radius:16px;position:sticky;top:10px}
+summary{padding:16px;cursor:pointer;font-weight:bold;color:#173d47}
+#list{max-height:74vh;overflow:auto;overscroll-behavior:contain;padding:0 10px 10px}
+#list h3{font-size:12px;color:var(--tone);margin:15px 5px 7px}
+#list h3:first-child{margin-top:0}
+#list button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:500 13px/1.28 Arial;padding:8px;margin:4px 0;border-radius:7px;border-color:#e2eaec}
+#list button:before{content:"";background:var(--tone);width:12px;height:7px;border-radius:50%;flex-shrink:0}
+#list button[aria-current=true]{background:var(--tone);color:white;font-weight:bold}
+#list button[aria-current=true]:before{background:white}
+@media(max-width:800px){.workspace{grid-template-columns:minmax(0,1fr)}#events{position:static}#list{max-height:48vh}}
+.credits{display:block;text-align:center;font-size:12px;line-height:1.7;color:#526770;border-top:1px solid #d8e1e3;padding:16px 12px 22px;text-wrap:balance}
+.mono section footer,.mono #scroll{filter:grayscale(1)}
+</style>
+<header><svg width="28" height="30" viewBox="0 0 28 30"><path fill="#68dfc9" d="M16 0 3 17h9L9 30l16-19H15Z"/></svg>Perícia Elétrica<span>MAPA DE RELAÇÕES</span></header>
+<main>
+<h1>Incêndios de origem elétrica</h1>
+<p>Arraste o fundo para navegar ou mova os nós. Use + e − para ajustar o zoom. Clique em um nó para ler a explicação abaixo ou dê dois cliques para ver suas conexões diretas.</p>
+<div class="workspace">
+<details id="events" open><summary>Eventos (33)</summary><div id="list"></div></details>
+<div><section>
+<nav><button id="all">Mapa Geral</button><button id="focusMode">Conexões diretas</button><label><input type="checkbox" id="colors" checked> Cores</label><button id="minus" aria-label="Reduzir">−</button><button id="fit">Visão geral</button><button id="plus" aria-label="Ampliar">+</button><button id="reset">↺ Restaurar posições</button><button id="save">↓ Exportar SVG</button></nav>
+<div id="scroll"><svg id="map" viewBox="0 0 1120 400" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" text-anchor="middle" aria-label="Relações entre fenômenos">
+<defs><marker id="tip" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L11 6L0 12Z" fill="#486672"/></marker><marker id="red" markerUnits="userSpaceOnUse" markerWidth="19" markerHeight="18" refX="18" refY="9" orient="auto"><path d="M0 0L19 9L0 18Z" fill="#ce192f"/></marker>
+<marker id="orange" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0L15 8L0 16Z" fill="#e46b08"/></marker></defs>
+<g id="edges"></g><g id="nodes"></g></svg></div>
+<footer><span style="color:#126d67">⬭ 24 fatores de risco</span><span style="color:#414c98">⬭ 8 modos de falha</span><span style="color:#ac3514">⬭ Ignição</span><span><svg width="32" height="18" style="vertical-align:middle" aria-hidden="true"><path d="M16 0V2 M16 7V18 M0 11H10 A6 6 0 0 1 22 11H32" fill="none" stroke="#486672" stroke-width="2"/></svg> Cruzamento sem contato</span><small>64 relações direcionadas</small><span id="key" hidden><i style="border-top:6px solid #ce192f"></i>Para Ignição　<i style="border-color:#e46b08"></i>Para modos de falha</span></footer>
+</section>
+<article aria-live="polite"><strong id="kind"></strong><h2></h2><p></p></article></div></div>
+</main>
+<footer class="credits">Autoria de Capitão BM Bruno de César Toledo Camilo e 2º Tenente BM Maurício Ferreira da Silva · CBMSC</footer>
+<script>
+const data=[["Contato imperfeito", "Condição em que a conexão elétrica está desapertada, propensa a desconexões recorrentes; ou com área efetiva de contato reduzida, causando aumento da resistência pontual; ou oxidada, inclusive por corrosão galvânica, podendo adquirir características semicondutoras ou isolantes.", ["Contato imperfeito"]], ["Condutores subdimensionados", "Emprego de condutores cuja seção transversal é insuficiente para a corrente de carga.", ["Condutores", "subdimensionados"]], ["Condutores não certificados", "Utilização de cabos ou fios sem conformidade com normas técnicas ou sem garantia de qualidade construtiva, podendo apresentar materiais inadequados, seções reais inferiores às nominais ou isolação deficiente.", ["Condutores não", "certificados"]], ["Dissipação térmica deficiente dos condutores", "Condição em que o calor gerado pela condução de corrente não é adequadamente dissipado ao ambiente, seja por agrupamento excessivo ou ventilação inadequada.", ["Dissipação térmica", "deficiente dos", "condutores"]], ["Sobrecarga", "Corrente elétrica de carga que excede o valor nominal de projeto ou da capacidade de condução do elemento (IEC, 1984).", ["Sobrecarga"]], ["Distorções harmônicas", "Deformações nas formas de onda das tensões e correntes em relação à onda senoidal da frequência fundamental (ANEEL, 2021). Esse problema tende a ser especialmente problemático no condutor neutro (IEC, 2018).", ["Distorções harmônicas"]], ["Sobretensão", "Nível de tensão em regime permanente superior a limites máximos determinados (ANEEL, 2021).", ["Sobretensão"]], ["Subtensão", "Nível de tensão em regime permanente inferior a limites mínimos determinados (ANEEL, 2021).", ["Subtensão"]], ["Surto de tensão", "Desvio significativo na amplitude da tensão durante um breve intervalo de tempo (ANEEL, 2021).", ["Surto de tensão"]], ["Desequilíbrio de tensão na rede ou nas cargas", "Redistribuição anormal das tensões de fase em sistemas", ["Desequilíbrio de", "tensão na rede ou nas", "cargas"]], ["Alta impedância anormal", "Elevação anômala da impedância em ponto ou trecho do circuito.", ["Alta impedância", "anormal"]], ["Pequenas distâncias entre contatos", "Espaçamento insuficiente entre partes condutoras com potenciais diferentes, reduzindo a rigidez dielétrica do meio isolante.", ["Pequenas distâncias", "entre contatos"]], ["Contato não intencional entre partes vivas", "Toque acidental entre condutores energizados ou entre condutor e massa condutiva.", ["Contato não", "intencional entre", "partes vivas"]], ["Degradação de elementos internos de equipamentos", "Deterioração de componentes internos — como resistências, bobinas, relés, placas eletrônicas ou isolantes.", ["Degradação de", "elementos internos", "de equipamentos"]], ["Perda das propriedades dielétricas de isolantes", "Redução parcial ou total da capacidade isolante de materiais com essa finalidade, inclusive por envelhecimento.", ["Perda das propriedades", "dielétricas de", "isolantes"]], ["Carbonização gradual", "Processo decorrente da degradação térmica gradual de materiais orgânicos localizados nas adjacências das partes condutores. Em determinados materiais, notadamente o PVC - amplamente utilizado como isolante elétrico -, a camada carbonizada formada adquire características semicondutoras, passando a conduzir eletricidade quando submetida a determinados níveis de tensão (ANDRESSA; CAMILO, 2025).", ["Carbonização gradual"]], ["Esforço mecânico", "Solicitações de tração, compressão, vibração ou flexão repetitiva aplicadas aos condutores ou conexões, capazes de provocar rompimentos, desconexões parciais, afrouxamentos e fissuras na isolação.", ["Esforço mecânico"]], ["Radiação solar", "Exposição contínua ao sol.", ["Radiação solar"]], ["Atmosferas agressivas", "Ambientes com umidade excessiva, vapores químicos, salinidade ou poluentes corrosivos.", ["Atmosferas agressivas"]], ["Fontes externas de calor", "Proximidade de equipamentos ou superfícies quentes que elevam a temperatura de cabos e dispositivos acima do limite nominal.", ["Fontes externas de", "calor"]], ["Temperaturas elevadas e presença de ar ionizado", "Condição que reduz a rigidez dielétrica do ar, favorecendo descargas elétricas entre partes energizadas próximas.", ["Temperaturas elevadas", "e presença de ar", "ionizado"]], ["Contaminação de superfícies por água e/ou poeira", "Deposição de umidade ou partículas que cria caminhos condutivos superficiais.", ["Contaminação de", "superfícies por água", "e/ou poeira"]], ["Envelhecimento da instalação elétrica", "Envelhecimento dos materiais isolantes da instalação elétrica, sem manutenção adequada.", ["Envelhecimento da", "instalação elétrica"]], ["Ausência ou deficiência de aterramento", "Condição caracterizada pela inexistência, descontinuidade ou inadequação do sistema de aterramento elétrico.", ["Ausência ou", "deficiência de", "aterramento"]], ["Curto-circuito", "Contato acidental entre condutores com potenciais diferentes que resulta em uma trajetória de baixa impedância para a corrente elétrica (IEC, 1984).", ["Curto-circuito"]], ["Corrente de fuga", "Corrente elétrica de pequena magnitude que, em razão de imperfeições na isolação, percorre um caminho indesejado e diferente daquele previsto no projeto do circuito (IEC, 1984).", ["Corrente de fuga"]], ["Cintilação", "Descarga elétrica superficial intermitente, de baixa energia e curta duração, que se manifesta como pequenos pontos luminosos decorrentes da ionização localizada do ar ou da superfície de um material isolante degradado, geralmente associadas a um estágio intermediário de formação de trilhas carbonizadas e podendo evoluir para arcos elétricos sustentados (BABRAUSKAS, 2003; 2009).", ["Cintilação"]], ["Arco elétrico em série através de trilha carbonizada", "Arco elétrico que ocorre ao longo de uma trilha carbonizada formada pela degradação térmica de materiais isolantes orgânicos, tornando-os semicondutores. Quando ocorre em série, a corrente é limitada pela carga do circuito (MARTEL, 2018).", ["Arco elétrico em série", "através de trilha", "carbonizada"]], ["Arco elétrico em paralelo através de trilha carbonizada", "Arco elétrico que se estabelece entre dois pontos com potenciais diferentes por meio de uma trilha carbonizada, com corrente limitada principalmente pela impedância do caminho elétrico (MARTEL, 2018).", ["Arco elétrico em", "paralelo através de", "trilha carbonizada"]], ["Centelhamento por desconexão", "Centelhamento que ocorre no momento do seccionamento de dois eletrodos sob carga (NFPA, 2024).", ["Centelhamento por", "desconexão"]], ["Centelhamento por ruptura do dielétrico", "Centelhamento resultante da ruptura dielétrica de um meio isolante quando a tensão aplicada excede seu limite de rigidez dielétrica, conforme a Lei de Paschen (MARTEL, 2018).", ["Centelhamento por", "ruptura do dielétrico"]], ["Ligação incandescente", "Fenômeno caracterizado pelo sobreaquecimento severo de conexões elétricas, a ponto de produzir brilho visível (BABRAUSKAS, 2003; 2009).", ["Ligação incandescente"]], ["Ignição", "Texto complementar — Início da combustão. As setas indicam caminhos possíveis até a ignição, que depende do material combustível, das condições do ambiente e da energia transferida.", ["Ignição"]]],links=[[0, 29], [0, 10], [1, 4], [2, 4], [3, 4], [4, 15], [4, 14], [4, 31], [5, 4], [5, 13], [6, 4], [6, 13], [7, 4], [7, 13], [8, 30], [8, 13], [9, 4], [9, 13], [10, 15], [10, 14], [10, 31], [11, 12], [11, 30], [12, 24], [12, 29], [13, 25], [13, 30], [13, 24], [13, 10], [14, 25], [14, 24], [15, 25], [15, 26], [15, 32], [16, 29], [16, 12], [16, 14], [17, 14], [17, 0], [18, 14], [18, 0], [19, 14], [19, 15], [20, 30], [21, 25], [22, 14], [23, 13], [24, 32], [25, 15], [25, 14], [26, 27], [26, 28], [26, 15], [27, 32], [27, 28], [28, 32], [29, 14], [29, 15], [29, 31], [30, 14], [30, 15], [31, 32], [31, 14], [31, 15]]
+const $=s=>document.querySelector(s),map=$('#map')
+let selected=32,local=false,drag,pos,W,H,visible,active
+const kind=i=>i===32?'Ignição':i<24?'Fator de risco':'Modo de falha'
+
+const size=[3600,2200]
+// Coordenadas por índice, otimizadas para espaçamento e cruzamentos.
+const grid=[[150, 766], [250, 433], [250, 309], [250, 556], [640, 440], [1300, 310], [1002, 123], [1300, 440], [2240, 1300], [640, 160], [1065, 691], [1920, 1300], [1600, 1300], [1960, 440], [420, 1240], [1200, 1060], [1200, 1300], [273, 998], [420, 780], [277, 1390], [2240, 1623], [2340, 1060], [420, 1611], [2300, 440], [1650, 600], [1580, 1060], [2640, 890], [2220, 820], [2220, 620], [840, 1060], [2240, 1468], [711, 828], [1500, 850]]
+// Abrir corredores mantendo os alinhamentos e o centro da ignição.
+grid.forEach(p=>{
+ p[0]=Math.round(p[0]*1.2/20)*20
+ p[1]=Math.round(p[1]*2200/1700/20)*20
+})
+const viewport=$('#scroll')
+let zoom=.82
+function scaleMap(factor,center=pos[selected]){
+ viewport.style.maxHeight="75vh"
+ zoom=Math.min(1.8,Math.max(.2,factor))
+ map.style.width=Math.max(viewport.clientWidth,W*zoom)+'px'
+ const scale=map.clientWidth/W
+ viewport.scrollLeft=center[0]*scale-viewport.clientWidth/2
+ viewport.scrollTop=center[1]*scale-viewport.clientHeight/2
+}
+function changeZoom(factor){
+ const scale=map.clientWidth/W
+ scaleMap(scale*factor,[(viewport.scrollLeft+viewport.clientWidth/2)/scale,(viewport.scrollTop+viewport.clientHeight/2)/scale])
+}
+$('#minus').onclick=()=>changeZoom(.8)
+$('#plus').onclick=()=>changeZoom(1.25)
+$('#fit').onclick=()=>{scaleMap(viewport.clientWidth/W,[W/2,H/2]);viewport.style.maxHeight="none";viewport.scrollTop=0}
+let pan
+viewport.onpointerdown=e=>{
+ if(e.target.closest('.node')||e.pointerType==='touch'||e.button!==0)return
+ viewport.setPointerCapture(e.pointerId)
+ pan=[viewport.scrollLeft+e.clientX,viewport.scrollTop+e.clientY]
+}
+viewport.onpointermove=e=>{
+ if(!pan)return
+ viewport.scrollLeft=pan[0]-e.clientX
+ viewport.scrollTop=pan[1]-e.clientY
+}
+viewport.onlostpointercapture=()=>pan=null
+let full=grid.map(p=>p.slice())
+let mutual=[],above=[],below=[],customLayout=false
+function layout(){
+ active=links.filter(e=>!local||e.includes(selected))
+ visible=[...new Set(active.flat())]
+ customLayout=false
+ if(!local){[W,H]=size;pos=full}
+ else{
+ above=active.filter(([,b])=>b===selected).map(([a])=>a)
+ below=active.filter(([a])=>a===selected).map(([,b])=>b)
+ mutual=above.filter(i=>below.includes(i))
+ above=above.filter(i=>!mutual.includes(i))
+ below=below.filter(i=>!mutual.includes(i))
+ const slot=(row,k)=>2*Math.max(sizes[row[k]].rx,sizes[row[row.length-1-k]].rx)+48
+ const width=row=>row.reduce((w,i,k)=>w+slot(row,k),0)
+ W=Math.ceil(Math.max(mutual.length?1200:900,width(above),width(below))/40)*40
+ const middle=above.length?430:150
+ H=middle+(below.length?450:160)
+ pos=[]
+ pos[selected]=[W/2,middle]
+ mutual.forEach((i,k)=>{
+ const distance=sizes[selected].rx+sizes[i].rx+80
+ pos[i]=[W/2+(k?distance:-distance),middle]
+ })
+ for(const row of [above,below]){
+ const gap=(W-width(row))/Math.max(1,row.length)
+ let left=gap/2
+ row.forEach((i,k)=>{
+ pos[i]=[left+slot(row,k)/2,row===above?128:H-150]
+ left+=slot(row,k)+gap
+ })
+ }
+ }
+ map.setAttribute('viewBox',[0,0,W,H].join(' '))
+ if(!local&&viewport.style.maxHeight==="none") $("#fit").onclick();else scaleMap(local?Math.min(1,Math.max(compact.matches ? .74 : .42,viewport.clientWidth/W)):zoom)
+}
+// Entradas convergem no barramento. Saídas mantêm setas individuais.
+function rowRoutes(){
+ const [cx,cy]=pos[selected],center=sizes[selected]
+ const bus=above.length>1?
+ {b:selected,mid:[cx,cy-center.ry-62],tip:[cx,cy-center.ry-3]}:null
+ return active.map(([a,b])=>{
+ const input=b===selected,i=input?a:b,row=input?above:below
+ if(mutual.includes(i)){
+ // Duas setas paralelas, com as pontas ajustadas ao contorno das elipses.
+ const dy=input?-13:13,dir=Math.sign(pos[b][0]-pos[a][0])
+ const radius=j=>sizes[j].rx*Math.sqrt(1-(dy/sizes[j].ry)**2)+3
+ return {a,b,path:[[pos[a][0]+dir*radius(a),cy+dy],[pos[b][0]-dir*radius(b),cy+dy]]}
+ }
+ const [x,y]=pos[i],sign=input?-1:1
+ const start=[x,y-sign*(sizes[i].ry+3)]
+ if(input&&bus)return {a,b,bus,path:[start,[x,bus.mid[1]]]}
+ const index=row.indexOf(i),n=row.length
+ const dx=(index-(n-1)/2)*Math.min(42,1.55*center.rx/Math.max(1,n-1))
+ const end=[cx+dx,cy+sign*(center.ry*Math.sqrt(1-(dx/center.rx)**2)+3)]
+ const lane=cy+sign*(center.ry+32+Math.min(index,n-1-index)*16)
+ const path=[start,[x,lane],[end[0],lane],end]
+ return {a,b,path:input?path:path.reverse()}
+ })
+}
+// Usar a rede completa para manter a hierarquia também no filtro.
+const incoming=data.map(()=>0)
+for(const [,target] of links)incoming[target]++
+const tier=i=>i===32?0:i>=24?1:incoming[i]>=3?2:3
+const sizes=data.map((_,i)=>{
+ const scale=[2.05,1.36,1.14,.85][tier(i)]
+ return {scale,rx:scale*115,ry:scale*55}
+})
+
+function node(instance){
+ const i=instance
+ const [name,,lines]=data[i],on=i===selected
+ const color=!colors.checked?(i===32?'#191919':i<24?'#515151':'#363636'):i===32?'#ac3514':i<24?'#126d67':'#414c98'
+ const shape='<ellipse rx="115" ry="55"/>'
+ const label=lines.map((l,j)=>'<text y="'+(5+18*(j-(lines.length-1)/2))+'">'+l+'</text>').join('')
+ return '<g class="node" id="n'+instance+'" tabindex="0" role="button" aria-pressed="'+on+'" aria-label="'+name+'"><g fill="'+(on||i===32?color:!colors.checked?(i<24?'#ffffff':'#dedede'):i<24?'#ebf8f5':'#eff0ff')+'" stroke="'+color+'" stroke-width="'+(on?4:2)+'">'+shape+'</g><g fill="'+(on||i===32?'white':color)+'" font-size="'+(i===32?25:15)+'" font-weight="bold">'+label+'</g></g>'
+}
+// Malha ortogonal. Cada estado registra a célula e o eixo de chegada.
+function orthogonal(){
+ const step=20,cols=Math.ceil(W/step),rows=Math.ceil(H/step),count=cols*rows
+ const xy=k=>[k%cols*step,Math.floor(k/cols)*step]
+ const clearance=sizes.map((_,i)=>local?18:incoming[i]>=3?38:24)
+ const busy=new Uint8Array(count),ports=[],result=[]
+ for(let k=0;k<count;k++){
+ const [x,y]=xy(k)
+ if(!x||!y||x>W-10||y>H-10||visible.some(i=>Math.abs(pos[i][0]-x)<(sizes[i].rx+clearance[i])&&Math.abs(pos[i][1]-y)<(sizes[i].ry+clearance[i])))busy[k]=4
+ }
+ for(const i of visible){
+ const [x,y]=pos[i]
+ ports[i]=[]
+ for(const axis of [0,1])for(const sign of [-1,1]){
+ const center=axis?x:y,limit=(axis?90:30)*sizes[i].scale
+ for(let t=Math.ceil((center-limit)/step)*step;t<=center+limit;t+=step){
+ const offset=Math.abs(t-center)/sizes[i].scale
+ const radius=(axis?55:115)*Math.sqrt(1-(offset/(axis?115:55))**2)
+ const tip=[t,t];tip[axis]=pos[i][axis]+sign*(radius*sizes[i].scale+3)
+ const p=tip.slice()
+ p[axis]=sign*Math.ceil((sign*pos[i][axis]+((axis?sizes[i].ry:sizes[i].rx)+clearance[i]+4))/step)*step
+ const k=p[0]/step+cols*p[1]/step
+ if(p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H&&busy[k]!==4)
+ ports[i].push({k,axis,tip,sign,fee:Math.round(offset/20)})
+ }
+ }
+ }
+ // Barramentos horizontais reservados antes de traçar as demais ligações.
+ const taps=new Map()
+ // Os três fatores dos condutores entram pela esquerda de Sobrecarga.
+ if(!local){
+ const b=4, feeds=[2,1,3], [x,y]=pos[b]
+ const spine=Math.round((x-240)/step),mid=spine+cols*Math.round(y/step)
+ const port=ports[b].find(p=>p.axis===0&&p.sign===-1&&xy(p.k)[1]===y)
+ const ends=feeds.map(a=>spine+cols*Math.round(pos[a][1]/step))
+ const cells=[]
+ for(let k=Math.min(mid,...ends);k<=Math.max(mid,...ends);k+=cols)cells.push(k)
+ if(port)for(let k=mid;k<=port.k;k++)cells.push(k)
+ if(port&&feeds.every(a=>pos[a][0]<=spine*step-180)&&new Set(ends).size===3&&
+    [...cells,...ends.map(k=>k-1)].every(k=>busy[k]===0)){
+ const bus={b,mid:xy(mid),tip:port.tip,vertical:true}
+ cells.forEach(k=>busy[k]=3)
+ feeds.forEach((a,i)=>taps.set(a+','+b,{bus,k:ends[i]-1,axis:0,sign:-1,tip:xy(ends[i]),fee:0}))
+ }
+ }
+ const aligned=([a,b])=>pos[a][0]===pos[b][0]||pos[a][1]===pos[b][1]
+ for(const b of visible){
+ if(incoming[b]<3||b===32||b===30)continue
+ const [x,y]=pos[b]
+ for(const sign of [-1,1]){
+ const sources=active.filter(([a,d])=>d===b&&!taps.has(a+","+b)&&(!local||!aligned([a,d]))&&(pos[a][1]-y)*sign>=180)
+ .map(([a])=>a).sort((a,c)=>pos[a][0]-pos[c][0])
+ if(sources.length<2||(sources.length===2&&b!==31))continue
+ const inputs=sources.slice(0,local&&b===15?4:3)
+ // Ordenar as entradas pelo ângulo de aproximação ao barramento.
+ inputs.sort((a,c)=>Math.atan2(pos[a][0]-x,Math.abs(pos[a][1]-y))-Math.atan2(pos[c][0]-x,Math.abs(pos[c][1]-y)))
+ const center=Math.round(x/step),row=Math.round((y+sign*(sizes[b].ry+64))/step)
+ const mid=center+cols*row
+ const offsets=inputs.length===4?[-3,-1,1,3]:inputs.length===2?[-2,2]:[-2,0,2]
+ const cells=[]
+ for(let j=offsets[0];j<=offsets.at(-1);j++)cells.push(mid+j)
+ for(const j of offsets)cells.push(mid+j+sign*cols)
+ for(let k=mid-sign*cols;Math.abs(xy(k)[1]-y)>sizes[b].ry+clearance[b];k-=sign*cols)cells.push(k)
+ if(row<2||row>=rows-2||cells.some(k=>busy[k]))continue
+ const port=ports[b].find(p=>p.axis===1&&p.sign===sign&&xy(p.k)[0]===center*step)
+ if(!port)continue
+ for(const k of cells)busy[k]=3
+ busy[port.k]=3
+ const bus={b,mid:xy(mid),tip:port.tip}
+ inputs.forEach((a,j)=>{
+ const k=mid+offsets[j]
+ taps.set(a+','+b,{bus,k:k+sign*cols,axis:1,sign,tip:xy(k),fee:0})
+ })
+ }
+ }
+ const dist=new Int32Array(count*2),prev=new Int32Array(count*2)
+ function connect([a,b]){
+ const goals=new Map(),starts=new Map(),queue=[]
+ const tap=taps.get(a+','+b)
+ if(tap)goals.set(tap.k,tap)
+ else for(const port of ports[b])if(!busy[port.k])goals.set(port.k,port)
+ dist.fill(1e8)
+ function push(id,cost,parent){
+ if(cost>=dist[id])return
+ dist[id]=cost;prev[id]=parent
+ ;(queue[cost]??=[]).push(id)
+ }
+ for(const port of ports[a])if(!busy[port.k]){
+ const id=2*port.k+port.axis
+ starts.set(id,port);push(id,port.fee,-1)
+ }
+ let best=Infinity,last=-1
+ for(let cost=0;cost<queue.length&&cost<best;cost++){
+ if(!queue[cost])continue
+ for(const id of queue[cost]){
+ if(dist[id]!==cost)continue
+ const k=id>>1,axis=id%2,g=goals.get(k)
+ if(g&&(axis!==g.axis||prev[id]===-1||Math.sign(k-(prev[id]>>1))!==g.sign)){
+ const value=cost+g.fee+(axis===g.axis?0:16)
+ if(value<best){best=value;last=id}
+ }
+ for(const delta of [1,-1,cols,-cols]){
+ const next=k+delta,dir=Math.abs(delta)===1?0:1
+ if(next<0||next>=count||busy[next]===4||(!dir&&Math.floor(k/cols)!==Math.floor(next/cols)))continue
+ if(busy[k]&&axis!==dir)continue
+ if(starts.has(id)&&dir===axis&&Math.sign(delta)!==starts.get(id).sign)continue
+ if((busy[next]&(1<<dir))&&next!==tap?.k)continue
+ const cross=busy[next]&&next!==tap?.k
+ push(next*2+dir,cost+1+(dir===axis?0:16)+(cross?33:0),id)
+ }
+ }
+ }
+ if(last<0)return quick(a,b)
+ const end=goals.get(last>>1),cells=[]
+ for(let id=last;id!==-1;id=prev[id])cells.push(id)
+ cells.reverse()
+ const first=starts.get(cells[0])
+ const path=[first.tip]
+ for(let j=0;j<cells.length;j++){
+ const id=cells[j],k=id>>1,axis=id%2,next=j+1<cells.length?cells[j+1]%2:end.axis
+ if(axis!==next||j===0||j===cells.length-1)path.push(xy(k))
+ busy[k]|=(1<<axis)|(1<<next)
+ if(!j||j===cells.length-1)busy[k]=3
+ }
+ path.push(end.tip)
+ const edge={a,b,path,bus:end.bus}
+ return edge
+ }
+ // Ordem otimizada para a rede da planilha. O filtro usa somente as relações visíveis.
+ const order=[28, 31, 48, 44, 14, 21, 22, 35, 37, 8, 16, 1, 54, 2, 3, 57, 47, 61, 23, 9, 4, 17, 0, 58, 30, 32, 63, 20, 34, 55, 33, 51, 46, 62, 13, 52, 12, 27, 29, 6, 40, 36, 5, 53, 45, 19, 15, 41, 60, 10, 24, 18, 11, 50, 42, 26, 56, 7, 25, 49, 39, 38, 43, 59]
+ // Reservar primeiro as portas centrais para os vizinhos alinhados.
+ const pairs=local?active.slice().sort((a,b)=>aligned(b)-aligned(a)):order.map(i=>links[i])
+ for(const pair of pairs)result.push(connect(pair))
+ return result
+}
+// Traçado provisório durante o arraste ou se as portas estiverem bloqueadas.
+function quick(a,b){
+ const [x,y]=pos[a],[u,v]=pos[b],axis=Math.abs(u-x)>Math.abs(v-y)?0:1
+ const r=i=>(axis?sizes[i].ry:sizes[i].rx)+3
+ const p=[x,y],q=[u,v],s=Math.sign(q[axis]-p[axis])
+ p[axis]+=s*r(a);q[axis]-=s*r(b)
+ const m=p.slice(),n=q.slice()
+ m[axis]=n[axis]=(p[axis]+q[axis])/2
+ return {a,b,path:[p,m,n,q],temporary:true}
+}
+let routed=[]
+const colors=$('#colors')
+function applyPalette(){
+ document.body.classList.toggle('mono',!colors.checked)
+ $('#tip path').setAttribute('fill',colors.checked?'#486672':'#484848')
+ $('#key').hidden=!colors.checked
+}
+colors.onchange=()=>{
+ applyPalette()
+ $('#nodes').innerHTML=visible.map(node).join('')
+ draw()
+}
+
+// Arcos nas horizontais e uma pequena interrupção nas verticais.
+// Unir trechos colineares para detectar cruzamentos sobre pontos da malha.
+function bridgePaths(lines){
+ const horizontal=[],vertical=[]
+ for(const line of lines){
+ line.parts=[]
+ for(let j=1;j<line.path.length;j++){
+ const a=line.path[j-1],b=line.path[j]
+ if(a[0]===b[0]&&a[1]===b[1])continue
+ const axis=Number(a[0]===b[0]),last=line.parts.at(-1)
+ if(last?.axis===axis){last.b=b;continue}
+ const segment={a,b,axis,line,cuts:[]}
+ line.parts.push(segment)
+ ;(axis?vertical:horizontal).push(segment)
+ }
+ }
+ for(const h of horizontal)for(const v of vertical){
+ const x=v.a[0],y=h.a[1]
+ if(h.line===v.line||h.line.bus&&h.line.bus===v.line.bus)continue
+ // Somente interseções internas. Preservar extremidades e junções em T.
+ if((x-h.a[0])*(x-h.b[0])>=0||(y-v.a[1])*(y-v.b[1])>=0)continue
+ const r=Math.min(8,Math.abs(x-h.a[0])-1,Math.abs(x-h.b[0])-1,Math.abs(y-v.a[1])-3)
+ if(r<4||h.cuts.some(c=>Math.abs(c.x-x)<r+c.r)||v.cuts.some(c=>Math.abs(c.y-y)<10))continue
+ const cut={x,y,r}
+ h.cuts.push(cut)
+ v.cuts.push(cut)
+ }
+ for(const line of lines){
+ let d='M'+line.path[0]
+ for(const {a,b,axis,cuts} of line.parts){
+ const dir=Math.sign(b[axis]-a[axis])
+ cuts.sort((p,q)=>dir*(axis?p.y-q.y:p.x-q.x))
+ for(const {x,y,r} of cuts){
+ if(axis)d+='V'+(y-r-dir*4)+'M'+x+','+(y-r+dir*4)
+ else d+='H'+(x-dir*r)+'A'+r+','+r+' 0 0 '+(dir>0?1:0)+' '+(x+dir*r)+','+y
+ }
+ d+='L'+b
+ }
+ line.d=d
+ }
+}
+function draw(){
+ if(!drag)routed=local&&!customLayout?rowRoutes():orthogonal()
+ const moving=e=>e.a===drag?.i||e.b===drag?.i
+ const edges=drag?routed.map(e=>moving(e)?quick(e.a,e.b):e):routed
+ const highlight=e=>local||e.a===selected||e.b===selected
+ const buses=new Set(edges.map(e=>e.bus).filter(Boolean))
+ const bars=[]
+ for(const bus of buses){
+ const feeds=edges.filter(e=>e.bus===bus)
+ const axis=bus.vertical?1:0,hot=feeds.some(highlight)
+ const values=[bus.mid[axis],...feeds.map(e=>e.path.at(-1)[axis])]
+ const start=bus.mid.slice(),end=bus.mid.slice()
+ start[axis]=Math.min(...values)
+ end[axis]=Math.max(...values)
+ if(start[axis]<end[axis])bars.push({bus,path:[start,end],hot})
+ bars.push({bus,path:[bus.mid,bus.tip],hot,arrow:true})
+ }
+ const lines=edges.slice().sort((a,b)=>highlight(a)-highlight(b))
+ .map(e=>({b:e.b,path:e.path,bus:e.bus,hot:highlight(e),arrow:!e.bus}))
+ bridgePaths([...lines,...bars])
+ function stroke(line,bar){
+ const {hot,d,arrow}=line
+ const target=bar?line.bus.b:line.b
+ const accent=colors.checked&&target>=24
+ const ignition=target===32
+ const marker=accent?(ignition?'red':'orange'):'tip'
+ const color=!colors.checked?'#484848':accent?(ignition?'#ce192f':'#e46b08'):(bar?'#395968':'#486672')
+ const width=accent?(ignition?6:4)+(hot?1:0):(bar?(hot?4:3):(hot?3.4:2.3))
+ const opacity=hot?1:accent?.88:bar?.72:.52
+ return '<path class="'+(bar?'bus':'relation')+'" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" opacity="'+opacity+'" '+(arrow?'marker-end="url(#'+marker+')" ':'')+'/>'
+ }
+ $('#edges').innerHTML=lines.map(l=>stroke(l,false)).join('')+bars.map(l=>stroke(l,true)).join('')
+ visible.forEach(i=>$('#n'+i).setAttribute('transform','translate('+pos[i]+') scale('+sizes[i].scale+')'))
+}
+function render(){
+ layout()
+ $('#nodes').innerHTML=visible.map(node).join('')
+
+ $('#all').setAttribute('aria-pressed',!local)
+ $('#focusMode').setAttribute('aria-pressed',local)
+ describeSelection()
+ draw()
+}
+function describeSelection(){
+ for(const button of eventButtons)button.setAttribute('aria-current',button.value===String(selected))
+ $('#kind').textContent=kind(selected).toUpperCase()+' • '+(new Set(links.filter(e=>e.includes(selected)).flat()).size-1)+' CONEXÕES DIRETAS'
+ if(local)$('#kind').textContent=kind(selected).toUpperCase()+' • '+above.length+' ENTRADA'+(above.length===1?'':'S')+' • '+below.length+' SAÍDA'+(below.length===1?'':'S')+(mutual.length?' • '+mutual.length+(mutual.length===1?' RELAÇÃO MÚTUA':' RELAÇÕES MÚTUAS'):'')
+ $('h2').textContent=data[selected][0]
+ $('article p').textContent=data[selected][1]
+}
+const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse())
+map.onpointerdown=e=>{
+ const node=e.target.closest('.node')
+ if(!node||drag||e.button!==0)return
+ const i=+node.id.slice(1)
+ drag={i,id:e.pointerId,p:point(e),start:pos[i],moved:false}
+ node.setPointerCapture(e.pointerId)
+}
+map.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ const {i,p,start}=drag,q=point(e),x=q.x-p.x,y=q.y-p.y
+ if(!drag.moved&&Math.hypot(x,y)<4)return
+ drag.moved=true
+ const mx=sizes[i].rx+6,my=sizes[i].ry+6
+ pos[i]=[Math.max(mx,Math.min(W-mx,start[0]+x)),Math.max(my,Math.min(H-my,start[1]+y))]
+ draw()
+}
+let lastTap=null
+map.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ const {moved,i}=drag;drag=null
+ if(moved){customLayout=local;lastTap=null;draw();return}
+ selected=i
+ const twice=lastTap?.i===i && e.timeStamp-lastTap.time<500 &&
+   Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<12
+ if(local||twice){
+  lastTap=null
+  local=true
+  render()
+  return
+ }
+ lastTap={i,time:e.timeStamp,x:e.clientX,y:e.clientY}
+ // Manter o nó sob o cursor até o segundo clique.
+ $('#nodes').innerHTML=visible.map(node).join('')
+ describeSelection()
+ draw()
+}
+map.onpointercancel=()=>{drag=null;draw()}
+map.onkeydown=e=>{
+ if(['Enter',' '].includes(e.key)){e.preventDefault();selected=+e.target.id.slice(1);render();$('#n'+selected).focus()}
+}
+$('#all').onclick=()=>{local=false;render()}
+$('#focusMode').onclick=()=>{local=true;render()}
+$('#reset').onclick=()=>{if(!local){full=grid.map(p=>p.slice());selected=32;zoom=.82;viewport.style.maxHeight="75vh"}render()}
+$('#save').onclick=()=>{
+ const copy=map.cloneNode(true)
+ copy.removeAttribute('style')
+ copy.setAttribute('viewBox',[0,0,W,H+(colors.checked?88:58)].join(" "))
+ const legend=colors.checked?'Verde = fator de risco • Azul = modo de falha • Vermelho = ignição':'Branco = fator de risco • Cinza claro = modo de falha • Preto = ignição • Borda grossa = seleção'
+ if(!colors.checked)copy.querySelectorAll('#red,#orange').forEach(marker=>marker.remove())
+ copy.insertAdjacentHTML('beforeend','<text x="50%" y="'+(H+34)+'" fill="#333333" font-size="16">'+legend+'</text>')
+ if(colors.checked)copy.insertAdjacentHTML('beforeend','<text x="50%" y="'+(H+64)+'" font-size="17" font-weight="bold"><tspan fill="#ce192f">Vermelho → Ignição</tspan><tspan dx="32" fill="#e46b08">Laranja → Modos de falha</tspan></text>')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}))
+ a.download='fenomenos.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const compact=matchMedia('(max-width:800px)')
+const panel=$('#events')
+panel.open=!compact.matches
+compact.onchange=()=>{panel.open=!compact.matches}
+const eventButtons=[]
+const groups=['Evento central','Modos de falha','Fatores de risco mais relevantes','Demais fatores de risco']
+const sorted=data.map((_,i)=>i).sort((a,b)=>data[a][0].localeCompare(data[b][0],'pt-BR'))
+groups.forEach((title,level)=>{
+ const tone=['#ac3514','#414c98','#126d67','#126d67'][level]
+ const heading=document.createElement('h3')
+ heading.textContent=title
+ heading.style.setProperty('--tone',tone)
+ $('#list').append(heading)
+ for(const i of sorted.filter(i=>tier(i)===level)){
+ const button=document.createElement('button')
+ button.textContent=data[i][0]
+ button.value=i
+ button.dataset.tier=level
+ button.style.setProperty('--tone',tone)
+ button.onclick=()=>{
+ selected=i
+ local=true
+ lastTap=null
+ if(compact.matches)panel.open=false
+ render()
+
+ viewport.scrollIntoView({block:'nearest'})
+ }
+ eventButtons.push(button)
+ $('#list').append(button)
+ }
+})
+applyPalette()
+render()
+</script></html>
+
